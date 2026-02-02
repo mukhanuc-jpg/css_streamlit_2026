@@ -1,72 +1,105 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Created on Fri Jan 30 22:32:49 2026
-
-@author: cynthiamukhanu
-"""
-
 import streamlit as st
 import pandas as pd
-import numpy as np
 
-# Set page title
-st.set_page_config(page_title="Valentine Wine Dashboard", layout="wide")
+# Set page
+st.set_page_config(page_title="SA Kids Cartoon Selector", layout="wide")
 
-# Sidebar Menu
+# Sidebar navigation
 st.sidebar.title("Navigation")
 menu = st.sidebar.radio(
     "Go to:",
-    ["Wine Overview", "Most Popular Wines", "Filters & Charts", "Contact"]
+    ["Cartoon List", "Top Picks", "Filter Cartoons", "Contact"]
 )
 
-# Dummy wine sales data
-wine_data = pd.DataFrame({
-    "Wine Name": ["Red Velvet", "Rosé Romance", "Champagne Dreams", "Merlot Magic", "Pinot Noir Passion"],
-    "Type": ["Red", "Rosé", "Sparkling", "Red", "Red"],
-    "Price (USD)": [25, 30, 45, 20, 35],
-    "Region": ["France", "Italy", "France", "Chile", "USA"],
-    "Units Sold": [150, 200, 180, 120, 220]
+# SA-focused cartoon data
+cartoon_data = pd.DataFrame({
+    "Cartoon Name": [
+        "Jabu's Jungle",
+        "Jungle Beat",
+        "Kiff",
+        "Tom & Jerry",
+        "Powerpuff Girls",
+        "Ben 10",
+        "SpongeBob SquarePants",
+        "Spidey and His Amazing Friends",
+        "Cocomelon",
+        "Ms Rachel",
+        "Baby Shark"
+    ],
+    "Origin": [
+        "South Africa",
+        "South Africa",
+        "South Africa / International",
+        "International",
+        "International",
+        "International",
+        "International",
+        "International",
+        "International",
+        "International",
+        "International"
+    ],
+    "Age Group": [
+        "4+",
+        "4+",
+        "6+",
+        "6+",
+        "6+",
+        "8+",
+        "6+",
+        "4+",
+        "2+",
+        "2+",
+        "2+"
+    ],
+    "Fun Rating": [
+        4.7, 4.8, 4.5, 4.9, 4.6,
+        4.5, 4.8, 4.7, 4.6, 4.9, 4.8
+    ],
+    "Votes": [
+        180, 200, 150, 300, 240,
+        220, 280, 210, 260, 290, 275
+    ]
 })
 
-# Sections based on menu selection
-if menu == "Wine Overview":
-    st.title("Valentine Wine Overview")
-    st.write("""
-        Welcome to the Valentine Wine Dashboard! 
-        Here you can explore the most popular wines sold during Valentine's Day.
-    """)
-    st.dataframe(wine_data)
+# Page content
+if menu == "Cartoon List":
+    st.title("Popular Cartoons in South Africa 🇿🇦")
+    st.write("Explore cartoons that kids in South Africa love!")
+    st.dataframe(cartoon_data)
 
-elif menu == "Most Popular Wines":
-    st.title("Top Selling Wines")
-    top_wines = wine_data.sort_values(by="Units Sold", ascending=False)
-    st.bar_chart(top_wines.set_index("Wine Name")["Units Sold"])
-    st.write("### Detailed Table")
-    st.dataframe(top_wines)
+elif menu == "Top Picks":
+    st.title("Top Loved Cartoons ⭐")
+    top = cartoon_data.sort_values(by="Votes", ascending=False)
+    st.bar_chart(top.set_index("Cartoon Name")["Votes"])
+    st.dataframe(top)
 
-elif menu == "Filters & Charts":
-    st.title("Filter and Explore Wine Sales")
-    # Filter by wine type
-    wine_type = st.selectbox("Select Wine Type", options=["All"] + wine_data["Type"].unique().tolist())
-    filtered_data = wine_data if wine_type == "All" else wine_data[wine_data["Type"] == wine_type]
-    
-    # Filter by price
-    price_range = st.slider("Select Price Range (USD)", 
-                            float(wine_data["Price (USD)"].min()), 
-                            float(wine_data["Price (USD)"].max()), 
-                            (float(wine_data["Price (USD)"].min()), float(wine_data["Price (USD)"].max())))
-    filtered_data = filtered_data[
-        filtered_data["Price (USD)"].between(price_range[0], price_range[1])
+elif menu == "Filter Cartoons":
+    st.title("Find Cartoons You Like 🎨")
+
+    origin_filter = st.selectbox(
+        "Show cartoons from:",
+        ["All", "South Africa", "International"]
+    )
+
+    filtered = cartoon_data if origin_filter == "All" else cartoon_data[
+        cartoon_data["Origin"].str.contains(origin_filter)
     ]
-    
-    st.write("### Filtered Wine Data")
-    st.dataframe(filtered_data)
-    
-    # Chart for filtered results
-    st.write("### Units Sold Chart")
-    st.bar_chart(filtered_data.set_index("Wine Name")["Units Sold"])
+
+    age_level = st.selectbox(
+        "Choose age group:",
+        ["All", "2+", "4+", "6+", "8+"]
+    )
+    if age_level != "All":
+        filtered = filtered[filtered["Age Group"] == age_level]
+
+    min_rating = st.slider("Minimum Fun Rating ⭐", 0.0, 5.0, 3.0)
+    filtered = filtered[filtered["Fun Rating"] >= min_rating]
+
+    st.dataframe(filtered)
+    st.bar_chart(filtered.set_index("Cartoon Name")["Votes"])
 
 elif menu == "Contact":
-    st.header("Contact Information")
-    st.write("For inquiries, please contact: valentine.wines@example.com")
+    st.header("Contact 📧")
+    st.write("Send us your favourite cartoon ideas!")
+    st.write("📩 mukhanuc@gmail.com")
